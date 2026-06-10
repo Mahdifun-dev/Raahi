@@ -1,6 +1,6 @@
+use std::fs::File;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
-use std::fs::File;
 
 struct Request {
     method: String,
@@ -10,8 +10,7 @@ struct Request {
 
 struct Response {
     status: String,
-    body_length: u32,
-    body: String
+    body: String,
 }
 
 impl Request {
@@ -24,25 +23,28 @@ impl Request {
         let method = head.next().unwrap().to_string();
         let req_path = head.next().unwrap().to_string();
         let version = head.next().unwrap().to_string();
-        Request { method, path: req_path, version }
+        Request {
+            method,
+            path: req_path,
+            version,
+        }
     }
 }
 
 impl Response {
-    fn new(url_path: String) -> Response {
+    fn new(url_path: &str) -> Response {
         let (status, body) = match url_path.as_str() {
             "/" => (String::from("200 OK"), read_static("public/index.html")),
             "/about" => (String::from("200 OK"), String::from("About Page")),
             _ => (String::from("404 Not Found"), String::from("Not found")),
         };
-        Response {status, body_length: body.len() as u32, body}
-
+        Response { status, body }
     }
     fn response(&self) -> String {
         format!(
             "HTTP/1.1 {}\r\nContent-Type: text/html\r\nContent-Length: {}\r\n\r\n{}",
             self.status,
-            self.body_length,
+            self.body.len(),
             self.body
         )
     }
@@ -52,24 +54,23 @@ fn main() -> std::io::Result<()> {
     println!("listening");
 
     loop {
-        let (mut stream, addr) = listener.accept()?;
-        println!("New connection from {}", addr);
-        let request = Request::new(&mut stream);
-        println!(
-            "Method: {}\nPath: {}\nVersion: {}",
-            request.method, request.path, request.version
-        );
-        let response = Response::new(request.path);
-
-        stream.write_all(response.response().as_bytes())?;
+        let (mut stream, _) = listener.accept()?;
+        handle_connection(&mut stream);
     }
 
     Ok(())
 }
 
 fn read_static(file_path: &str) -> String {
+    std::thread::sleep(std::time::Duration::from_secs(10));
     let mut index = File::open(file_path).unwrap();
     let mut contents = String::new();
     index.read_to_string(&mut contents).unwrap();
     contents
+}
+
+fn handle_connection(stream: &mut TcpStream) {
+    let request = Request::new(stream);
+    let response = Response::new(&request.path);
+    stream.write_all(response.response().as_bytes()).unwrap();
 }
