@@ -15,12 +15,12 @@ fn main() -> std::io::Result<()> {
     let req_path = head.next().unwrap();
     let version = head.next().unwrap();
     println!("Method: {}\nPath: {}\nVersion: {}", method, req_path, version);
-    match req_path {
-        "/" => println!("Home page"),
-        "/about" => print!("About Page"),
-        _ => println!("Not found"),
-    }
-    let response = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 5\r\n\r\nHello";
+    let response=  match req_path {
+        "/" => "Home page",
+        "/about" => "About Page",
+        _ => "Not found",
+    };
+    let response = format!("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {}\r\n\r\n{}", response.len(), response);
     stream.write_all(response.as_bytes())?;
     Ok(())
 }
