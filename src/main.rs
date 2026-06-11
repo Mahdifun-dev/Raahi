@@ -1,12 +1,14 @@
+mod logger;
 mod request;
 mod response;
 mod router;
 mod static_files;
 
 use request::Request;
+use logger::logger;
 
 use std::io::Write;
-use std::net::{TcpListener, TcpStream};
+use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::thread;
 
 fn main() -> std::io::Result<()> {
@@ -14,24 +16,25 @@ fn main() -> std::io::Result<()> {
     println!("listening");
 
     loop {
-        let (stream, _) = listener.accept()?;
-
-        spawn_connection(stream);
+        let connection = listener.accept()?;
+        spawn_connection(connection);
     }
 
     Ok(())
 }
 
-fn spawn_connection(stream: TcpStream) {
+fn spawn_connection(connection: (TcpStream, SocketAddr)) {
     thread::spawn(move || {
-        process_connection(stream);
+        process_connection(connection);
     });
 }
 
-fn process_connection(mut stream: TcpStream) {
-    let request = Request::new(&mut stream);
+fn process_connection(mut connection: (TcpStream, SocketAddr)) {
+    let request = Request::new(&mut connection.0);
 
     let response = router::handle(&request);
 
-    stream.write_all(response.build().as_bytes()).unwrap();
+    logger(&connection.1, &response, &request);
+
+    connection.0.write_all(response.build().as_bytes()).unwrap();
 }
