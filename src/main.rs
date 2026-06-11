@@ -4,8 +4,8 @@ mod response;
 mod router;
 mod static_files;
 
-use request::Request;
 use logger::logger;
+use request::Request;
 
 use std::io::Write;
 use std::net::{SocketAddr, TcpListener, TcpStream};
@@ -29,12 +29,12 @@ fn spawn_connection(connection: (TcpStream, SocketAddr)) {
     });
 }
 
-fn process_connection(mut connection: (TcpStream, SocketAddr)) {
-    let request = Request::new(&mut connection.0);
+fn process_connection((mut stream, addr): (TcpStream, SocketAddr)) {
+    let request = Request::new(&mut stream);
 
     let response = router::handle(&request);
 
-    logger(&connection.1, &response, &request);
+    logger(&addr, &response, &request);
 
-    connection.0.write_all(response.build().as_bytes()).unwrap();
+    stream.write_all(response.build().as_bytes()).unwrap();
 }

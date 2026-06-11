@@ -5,8 +5,12 @@ pub struct Response {
 }
 
 impl Response {
-    pub fn new(status: String, headers: Vec<(String, String)>,body: String) -> Response {
-        Response { status, headers, body }
+    pub fn new(status: String, headers: Vec<(String, String)>, body: String) -> Response {
+        Response {
+            status,
+            headers,
+            body,
+        }
     }
     pub fn build(&self) -> String {
         format!(
