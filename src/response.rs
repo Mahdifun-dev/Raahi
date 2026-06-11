@@ -1,20 +1,12 @@
-use crate::router::route;
-
 pub struct Response {
     pub status: String,
     pub body: String,
 }
 
 impl Response {
-    pub fn new(path: &str) -> Response {
-        let (status, body) = route(path);
-
-        Response {
-            status,
-            body,
-        }
+    pub fn new(status: String, body: String) -> Response {
+        Response { status, body }
     }
-
     pub fn build(&self) -> String {
         format!(
             "HTTP/1.1 {}\r\n\

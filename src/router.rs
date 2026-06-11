@@ -1,20 +1,11 @@
-use crate::static_files::read_static;
+use crate::{request::Request, response::Response, static_files::read_static};
 
-pub fn route(path: &str) -> (String, String) {
-    match path {
-        "/" => (
-            String::from("200 OK"),
-            read_static("public/index.html"),
-        ),
+pub fn handle(request: &Request) -> Response {
+    match request.path.as_str() {
+        "/" => Response::new(String::from("200 OK"), read_static("public/index.html")),
 
-        "/about" => (
-            String::from("200 OK"),
-            String::from("About Page"),
-        ),
+        "/about" => Response::new(String::from("200 OK"), String::from("About Page")),
 
-        _ => (
-            String::from("404 Not Found"),
-            String::from("Not found"),
-        ),
+        _ => Response::new(String::from("404 Not Found"), String::from("Not found")),
     }
 }
