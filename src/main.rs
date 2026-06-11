@@ -34,7 +34,7 @@ fn process_connection((mut stream, addr): (TcpStream, SocketAddr)) {
 
     let response = router::handle(&request);
 
-    logger(&addr, &response, &request);
+    logger(addr.ip(), &request.method, &request.path, &response.status);
 
     stream.write_all(response.build().as_bytes()).unwrap();
 }

@@ -1,9 +1,7 @@
 use chrono::Local;
-use std::{fs::OpenOptions, io::Write, net::SocketAddr};
+use std::{fs::OpenOptions, io::Write, net::IpAddr};
 
-use crate::{request::Request, response::Response};
-
-pub fn logger(addr: &SocketAddr, response: &Response, request: &Request) {
+pub fn logger(addr: IpAddr, method: &String, path: &String, status: &String) {
     let timestamp = Local::now().format("%Y-%m-%d %H:%M:%S");
     let mut log_file = OpenOptions::new()
         .append(true)
@@ -11,18 +9,9 @@ pub fn logger(addr: &SocketAddr, response: &Response, request: &Request) {
         .open("logs/access.log")
         .unwrap();
     let log_entry = format!(
-                "[{}], {}, {}, {}, {}\n",
-                timestamp,
-                addr.ip(),
-                request.method,
-                request.path,
-                response.status
-            );
-    println!("{}", log_entry);
-    log_file
-        .write(
-            log_entry
-            .as_bytes(),
-        )
-        .unwrap();
+        "[{}], {}, {}, {}, {}\n",
+        timestamp, addr, method, path, status
+    );
+    print!("{}", log_entry);
+    log_file.write_all(log_entry.as_bytes()).unwrap();
 }
