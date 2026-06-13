@@ -10,14 +10,14 @@ pub fn handle(request: &Request) -> Response {
 
         "/about" => Response::new(
             String::from("200 OK"),
-            vec![(String::from("Content-Type"), String::from("text/plain"))],
-            String::from("About Page"),
+            vec![(String::from("Content-Type"), String::from("text/html"))],
+            read_static("public/about.html"),
         ),
 
         _ => Response::new(
             String::from("404 Not Found"),
-            vec![(String::from("Content-Type"), String::from("text/plain"))],
-            String::from("Not found"),
+            vec![(String::from("Content-Type"), String::from("text/html"))],
+            read_static("public/404.html"),
         ),
     }
 }
