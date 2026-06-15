@@ -5,6 +5,7 @@ mod router;
 mod static_files;
 mod config;
 mod server;
+mod mime;
 
 use config::Config;
 
