@@ -3,10 +3,8 @@ use crate::logger::logger;
 use crate::request::Request;
 use crate::router;
 
-
-
 use std::io::Write;
-use std::net::{SocketAddr, TcpListener, TcpStream};
+use std::net::{TcpListener, TcpStream};
 use std::thread;
 
 pub struct Server {
@@ -14,33 +12,35 @@ pub struct Server {
 }
 
 impl Server {
-    pub fn new(config: Config)-> Server {
-        Server {
-            config
-        }
+    pub fn new(config: Config) -> Server {
+        Server { config }
     }
     pub fn run(&self) -> std::io::Result<()> {
         let listener = TcpListener::bind(format!("{}:{}", self.config.host, self.config.port))?;
-        
+
         loop {
-            let connection = listener.accept()?;
-            Server::spawn_connection(connection);
-            
+            let (stream, _) = listener.accept()?;
+            Server::spawn_connection(stream);
         }
     }
 
-    fn spawn_connection(connection: (TcpStream, SocketAddr)) {
+    fn spawn_connection(stream: TcpStream) {
         thread::spawn(move || {
-            Server::process_connection(connection);
+            Server::process_connection(stream);
         });
     }
 
-    fn process_connection((mut stream, addr): (TcpStream, SocketAddr)) {
+    fn process_connection(mut stream: TcpStream) {
         let request = Request::new(&mut stream);
 
         let response = router::handle(&request);
 
-        logger(addr.ip(), &request.method, &request.path, &response.status);
+        logger(
+            stream.peer_addr().unwrap(),
+            &request.method,
+            &request.path,
+            &response.status,
+        );
 
         stream.write_all(response.build().as_bytes()).unwrap();
     }

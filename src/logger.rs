@@ -1,7 +1,7 @@
 use chrono::Local;
-use std::{fs::OpenOptions, io::Write, net::IpAddr};
+use std::{fs::OpenOptions, io::Write, net::SocketAddr};
 
-pub fn logger(addr: IpAddr, method: &str, path: &str, status: &str) {
+pub fn logger(addr: SocketAddr, method: &str, path: &str, status: &str) {
     let timestamp = Local::now().format("%Y-%m-%d %H:%M:%S");
     let mut log_file = OpenOptions::new()
         .append(true)
