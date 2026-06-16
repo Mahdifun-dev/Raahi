@@ -35,7 +35,7 @@ pub fn handle(request: &Request) -> Response {
                 String::from("Content-Type"),
                 String::from("application/json"),
             )],
-            get_json_logs(),
+            get_json_logs().to_string(),
         ),
 
         _ => Response::new(

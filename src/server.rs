@@ -1,5 +1,5 @@
 use crate::config::Config;
-use crate::logger::logger;
+use crate::logger::{RequestLog, logger, save_log};
 use crate::request::Request;
 use crate::router;
 
@@ -34,6 +34,12 @@ impl Server {
         let request = Request::new(&mut stream);
 
         let response = router::handle(&request);
+
+        let log = RequestLog::new(&request, &response);
+
+        if request.path != "/api/logs" {
+            save_log(&log);
+        }
 
         logger(
             stream.peer_addr().unwrap(),
