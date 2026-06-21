@@ -67,8 +67,10 @@ pub fn logger(addr: SocketAddr, method: &str, path: &str, status: &str) {
         "{} | {} | {} | {} | {}\n",
         timestamp, addr, method, path, status
     );
-    print!("{}", log_entry);
-    log_file.write_all(log_entry.as_bytes()).unwrap();
+    if path != "/api/logs" {
+        // print!("{}", log_entry);
+        log_file.write_all(log_entry.as_bytes()).unwrap();
+    }
 }
 
 pub fn get_json_logs() -> String {
