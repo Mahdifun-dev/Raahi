@@ -18,7 +18,7 @@ impl Request {
         let byte_read = stream.read(&mut buffer).unwrap();
 
         let request = String::from_utf8_lossy(&buffer[..byte_read]);
-        println!("{}", request);
+        // println!("{}", request);
         let mut lines = request.lines();
 
         // GET / HTTP/1.1
